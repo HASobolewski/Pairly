@@ -15,6 +15,7 @@ string tokenKey = builder.Configuration["TokenKey"] ?? throw new Exception("The 
 builder.Services.AddControllers();
 builder.Services.AddCors();
 builder.Services.AddDbContext<AppDbContext>(option => option.UseSqlite(connectionString));
+builder.Services.AddScoped<IMemberRepository, MemberRepository>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(option => option.TokenValidationParameters = new TokenValidationParameters() { IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(tokenKey)), ValidateAudience = false, ValidateIssuer = false, ValidateIssuerSigningKey = true });
 
@@ -25,5 +26,11 @@ app.UseCors(option => option.AllowAnyHeader().AllowAnyMethod().WithOrigins("http
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+
+using IServiceScope scope = app.Services.CreateScope();
+IServiceProvider services = scope.ServiceProvider;
+AppDbContext context = services.GetRequiredService<AppDbContext>();
+await context.Database.MigrateAsync();
+await Seed.SeedUsers(context);
 
 app.Run();

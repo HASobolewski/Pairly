@@ -11,29 +11,125 @@ partial class AppDbContextModelSnapshot : ModelSnapshot
         modelBuilder.HasAnnotation("ProductVersion", "10.0.12");
 
         modelBuilder.Entity("API.Entities.AppUser", b =>
-        {
-            b.Property<string>("Id")
-                .HasColumnType("TEXT");
+            {
+                b.Property<string>("Id")
+                    .HasColumnType("TEXT");
 
-            b.Property<string>("DisplayName")
-                .IsRequired()
-                .HasColumnType("TEXT");
+                b.Property<string>("DisplayName")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
 
-            b.Property<string>("Email")
-                .IsRequired()
-                .HasColumnType("TEXT");
+                b.Property<string>("Email")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
 
-            b.Property<byte[]>("PasswordHash")
-                .IsRequired()
-                .HasColumnType("BLOB");
+                b.Property<string>("ImageURL")
+                    .HasColumnType("TEXT");
 
-            b.Property<byte[]>("PasswordSalt")
-                .IsRequired()
-                .HasColumnType("BLOB");
+                b.Property<byte[]>("PasswordHash")
+                    .IsRequired()
+                    .HasColumnType("BLOB");
 
-            b.HasKey("Id");
+                b.Property<byte[]>("PasswordSalt")
+                    .IsRequired()
+                    .HasColumnType("BLOB");
 
-            b.ToTable("Users");
-        });
+                b.HasKey("Id");
+
+                b.ToTable("Users");
+            });
+
+        modelBuilder.Entity("API.Entities.Member", b =>
+            {
+                b.Property<string>("Id")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("City")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Country")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTime>("Created")
+                    .HasColumnType("TEXT");
+
+                b.Property<DateOnly>("DateOfBirth")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Description")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("DisplayName")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("Gender")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("ImageURL")
+                    .HasColumnType("TEXT");
+
+                b.Property<DateTime>("LastActive")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.ToTable("Members");
+            });
+
+        modelBuilder.Entity("API.Entities.Photo", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("MemberId")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("PhotoURL")
+                    .IsRequired()
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("PublicId")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.HasIndex("MemberId");
+
+                b.ToTable("Photos");
+            });
+
+        modelBuilder.Entity("API.Entities.Member", b =>
+            {
+                b.HasOne("API.Entities.AppUser", "User")
+                    .WithOne("Member")
+                    .HasForeignKey("API.Entities.Member", "Id")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("User");
+            });
+
+        modelBuilder.Entity("API.Entities.Photo", b =>
+            {
+                b.HasOne("API.Entities.Member", "Member")
+                    .WithMany()
+                    .HasForeignKey("MemberId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Member");
+            });
+
+        modelBuilder.Entity("API.Entities.AppUser", b =>
+            {
+                b.Navigation("Member")
+                    .IsRequired();
+            });
     }
 }
